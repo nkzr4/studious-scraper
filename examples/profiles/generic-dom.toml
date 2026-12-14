@@ -1,0 +1,37 @@
+# Profile: Pure DOM Portal / Documentation Hub (Zero-API)
+# Compatible with server-rendered courses, documentation portals, and static curricula
+# where navigation and content live directly in HTML without JSON endpoints.
+
+[source]
+name = "Example DOM Academy"
+adapter = "generic-dom"
+base_url = "https://academy.example.org"
+entry_url = "https://academy.example.org/tracks/systems-design"
+
+[auth]
+mode = "none"
+min_body_text_length = 100
+
+[discovery]
+multi_course = false
+modules_dom_selector = "section.module, .curriculum-module"
+module_name_selector = "h2, h3, summary"
+item_selector = "li"
+item_link_selector = "a[href]"
+body_selector = "main, article, .lesson-content"
+skip_types = ["Quiz"]
+
+[media]
+strategy = "embed"
+keep_videos = false
+local_transcribe = true
+language = "auto"
+manual_intervention = false
+
+[attachments]
+strategy = "http"
+extract_text = true
+
+[output]
+generate_index = true
+create_notes_dir = true

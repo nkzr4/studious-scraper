@@ -1,0 +1,71 @@
+# Profile: Bearer-Authenticated SPA with HLS Streaming & WebVTT Subtitles
+# Compatible with modern single-page member areas that issue short-lived Bearer tokens
+# on XHR/fetch requests and deliver video via AES-128 HLS (.m3u8) playlists.
+
+[source]
+name = "Example SPA Member Portal"
+adapter = "spa-hls"
+base_url = "https://portal.example.com"
+entry_url = "https://portal.example.com/club/example/products/1001"
+
+[auth]
+mode = "dom"
+login_url = "https://portal.example.com/club/example/products/1001"
+authenticated_host_patterns = ["portal.example.com"]
+authenticated_path_patterns = ["/club/example", "/1001"]
+capture_headers_url_pattern = "/api/consumption/"
+capture_header_names = ["authorization", "x-product-id"]
+min_body_text_length = 150
+
+[discovery]
+multi_course = false
+product_endpoint = "/api/consumption/v2/product/basic"
+navigation_endpoint = "/api/consumption/v1/navigation"
+lesson_endpoint = "/api/consumption/v2/lessons/{lesson_hash}"
+complementary_endpoint = "/api/consumption/v1/pages/{lesson_hash}/complementary-content"
+lesson_url_template = "https://portal.example.com/club/example/products/1001/content/{lesson_hash}"
+skip_types = ["Quiz", "SubHeader"]
+
+[discovery.json_fields]
+course_id = "id"
+course_name = "name"
+course_description = "description"
+modules = "modules"
+module_id = "id"
+module_name = "name"
+items = "pages"
+item_id = "hash"
+item_title = "name"
+item_duration = "mediaDurationInSeconds"
+item_locked = "locked"
+item_has_video = "hasPlayerMedia"
+item_media_code = "firstMediaCode"
+lesson_body = "content"
+lesson_medias = "medias"
+attachments = "attachments"
+readings = "complementaryReadings"
+
+[media]
+strategy = "hls"
+keep_videos = false
+prefer_whisper = false
+local_transcribe = true
+language = "auto"
+hls_url_hint = "master"
+
+[media.player_headers]
+Referer = "https://player.example.com/"
+Origin = "https://player.example.com"
+
+[attachments]
+strategy = "ui-click"
+ui_tab_regex = "materials|attachments|files|resources"
+ui_panel_selector = "[data-test='materials-tab'], [role='tabpanel']"
+ui_item_selector = "li"
+ui_name_selector = "[data-test='material-item-name']"
+ui_download_button_selector = "button, a"
+extract_text = true
+
+[output]
+generate_index = true
+create_notes_dir = true

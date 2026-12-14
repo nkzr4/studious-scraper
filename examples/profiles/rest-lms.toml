@@ -1,0 +1,71 @@
+# Profile: Cookie/SSO Paginated REST LMS (Multi-Course)
+# Compatible with REST-based educational portals using Link rel="next" pagination,
+# optional XSSI JSON prefixes, embedded/YouTube players, and HTTP file attachments.
+
+[source]
+name = "Example REST LMS"
+adapter = "rest-api"
+base_url = "https://lms.example.edu"
+entry_url = "https://lms.example.edu/courses"
+
+[auth]
+mode = "probe"
+login_url = "https://lms.example.edu/courses"
+probe_endpoint = "/api/v1/users/self"
+xssi_prefix = "while(1);"
+shell_selectors = ["#dashboard", "#my_courses_table", "a[href*='/courses/']"]
+
+[discovery]
+multi_course = true
+courses_endpoint = "/api/v1/courses?per_page=100&include[]=term"
+courses_dom_link_selector = "a[href*='/courses/']"
+courses_id_regex = "/courses/(\\d+)(?:$|[?#/])"
+modules_endpoint = "/api/v1/courses/{course_id}/modules?include[]=items&include[]=content_details&per_page=100"
+modules_dom_selector = ".context_module"
+module_name_selector = ".name"
+item_selector = ".context_module_item"
+item_link_selector = "a.title, a[href]"
+page_endpoint = "/api/v1/courses/{course_id}/pages/{page_slug}"
+body_selector = "#wiki_page_show .user_content, #content, main"
+skip_types = ["Quiz", "SubHeader"]
+
+[discovery.json_fields]
+course_id = "id"
+course_name = "name"
+course_code = "course_code"
+course_state = "workflow_state"
+modules = "modules"
+module_id = "id"
+module_name = "name"
+items = "items"
+item_id = "id"
+item_title = "title"
+item_type = "type"
+item_url = "html_url"
+item_external_url = "external_url"
+item_page_slug = "page_url"
+item_content_id = "content_id"
+page_body = "body"
+
+[media]
+strategy = "embed"
+keep_videos = false
+local_transcribe = true
+language = "auto"
+extra_video_frame_hosts = ["media.example.edu"]
+lti_pending_hints = ["external_tools/retrieve", "/lti/launch"]
+player_ready_selectors = ["button[aria-label^='Actions']", "button[class*='kebab-menu']"]
+transcript_menu_button_selectors = ["button[aria-label^='Actions']", "button[class*='kebab-menu']"]
+transcript_menu_item_regex = "download\\s+transcript|transcript"
+manual_intervention = true
+
+[attachments]
+strategy = "http"
+file_metadata_endpoint = "/api/v1/courses/{course_id}/files/{file_id}"
+file_fallback_endpoint = "/api/v1/files/{file_id}"
+inline_file_href_regex = "(?:/courses/{course_id})?/files/(\\d+)"
+extract_text = true
+
+[output]
+generate_index = true
+create_notes_dir = true
